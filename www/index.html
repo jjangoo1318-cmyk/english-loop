@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>유튜브 영어 반복 학습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0f10;--card:#1b1b1e;--line:#2c2c31;--ink:#f4f4f5;--mut:#9a9aa3;--acc:#ff6b3d;--acc2:#3a2219}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;background:var(--card);padding:10px 14px;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+html,body{background:#0f0f10}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 16px}
+h1{font-size:22px;margin:0;font-weight:900}
+h1 b{color:var(--acc)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>유튜브 <b>영어</b> 반복학습</h1><button id="btnLib">📚 내 콘텐츠</button></header>
+
+<!-- 입력 화면 -->
+<style>
+.panel{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px}
+.panel h2{font-size:18px;margin:0 0 10px}
+.panel label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+.panel input,.panel textarea{width:100%;background:#111113;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+.panel textarea{min-height:180px;resize:vertical}
+.go{background:var(--acc);color:#fff;font-weight:700;width:100%;margin-top:14px;font-size:17px}
+.help{font-size:14px;color:var(--mut);margin:8px 0 0;padding-left:18px}
+.err{color:#ff8a8a;font-size:14px;margin-top:8px}
+</style>
+<section id="viewAdd">
+ <div class="panel">
+  <h2>＋ 유튜브 링크로 콘텐츠 추가하기</h2>
+  <label for="inUrl">유튜브 링크 (롱폼·쇼츠 모두 가능)</label>
+  <input id="inUrl" placeholder="https://www.youtube.com/watch?v=... 또는 /shorts/...">
+  <div id="err" class="err"></div>
+  <button id="btnStart" class="go">학습 시작</button>
+  <details id="manual" style="margin-top:14px;color:var(--mut);font-size:14px">
+   <summary>자막이 안 불러와질 때: 직접 붙여넣기</summary>
+   <label for="inTr">영어 자막(스크립트) 붙여넣기</label>
+   <textarea id="inTr" placeholder="0:00&#10;Let's say you get on the bus&#10;0:03&#10;and we have these bus cards..."></textarea>
+   <ol class="help">
+    <li>PC 유튜브에서 영상 아래 <b>더보기 → 스크립트 표시</b> 클릭</li>
+    <li>스크립트 창을 전체 복사 → 위 칸에 붙여넣고 <b>학습 시작</b></li>
+   </ol>
+  </details>
+ </div>
+</section>
+
+<!-- 학습 화면 -->
+<style>
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
+.player.short{aspect-ratio:9/16;max-height:62vh;width:auto;margin:0 auto}
+.player iframe,#yt{position:absolute;inset:0;width:100%;height:100%}
+.now{background:var(--card);border-radius:18px;padding:16px;margin:12px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#2a2a2f;border-radius:12px;padding:6px 12px;font-size:clamp(20px,4.6vw,30px);font-weight:700;line-height:1.25;min-height:auto}
+.chip.on{background:var(--acc2);color:#ffb59c}
+.blur .chip,.blur #ko{filter:blur(9px)}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:10px}
+.pop{margin-top:10px;font-size:14px;color:var(--mut)}
+.pop a{color:var(--acc)}
+.ctrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ctrl button{font-size:15px;padding:10px 4px}
+.ctrl .main{background:var(--acc);color:#fff;font-weight:700}
+.ctrl .act{outline:2px solid var(--acc);color:#ffb59c}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opts button{font-size:14px;padding:8px 12px;min-height:40px}
+.opts .act{background:var(--acc2);color:#ffb59c}
+</style>
+<div id="studyGrid">
+<section id="viewStudy" class="hide">
+ <div id="pbox" class="player"><div id="yt"></div></div>
+ <div id="now" class="now">
+  <div id="chips" class="chips"></div>
+  <div id="ko" style="margin-top:12px;font-size:17px;color:#d6d6db"></div>
+  <div id="pop" class="pop"></div>
+  <div class="meta"><span id="pos">0 / 0</span><span id="rep"></span></div>
+ </div>
+ <div class="ctrl">
+  <button id="bPrev">⏮ 이전</button>
+  <button id="bPlay" class="main">▶ 재생</button>
+  <button id="bLoop">🔁 반복</button>
+  <button id="bNext">다음 ⏭</button>
+ </div>
+ <div class="opts">
+  <button data-rep="1">1회</button><button data-rep="3" class="act">3회</button><button data-rep="5">5회</button><button data-rep="0">무한</button>
+  <button data-rate="0.5">0.5x</button><button data-rate="0.75">0.75x</button><button data-rate="1" class="act">1x</button>
+  <button id="bShadow">🎙 섀도잉</button><button id="bBlur">🙈 자막 가리기</button><button id="bKo" class="act">한글 자막</button><button id="bStar">☆ 저장</button>
+ </div>
+</section>
+
+<!-- 문장 목록 -->
+<style>
+.list{margin-top:16px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:10px;align-items:flex-start;text-align:left;background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.list>*{flex:none}
+.row>span:nth-child(2){flex:1}
+.row .t{color:var(--mut);font-size:13px;flex:none;width:44px;padding-top:2px}
+.row.cur{border-color:var(--acc);background:#1d1512}
+.row .s{flex:none;color:var(--acc)}
+.row .rk{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.noko #ko,.noko .rk{display:none}
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+#list{position:relative;max-height:45vh;overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
+@media(min-width:900px){.wrap{max-width:1320px}#studyGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+ #viewStudy{position:sticky;top:12px}#listBox .tabs{margin-top:0}#list{max-height:calc(100vh - 90px)}}
+@media(max-width:899px){#pbox{position:sticky;top:0;z-index:5}}
+
+.tabs button.act{background:var(--ink);color:#111;font-weight:700}
+</style>
+<section id="listBox" class="hide">
+ <div class="tabs"><button id="tAll" class="act">전체 문장</button><button id="tStar">☆ 저장한 문장</button><button id="bBack">＋ 새 영상</button></div>
+ <div id="list" class="list"></div>
+</section>
+</div>
+
+<!-- 내 콘텐츠 -->
+<section id="viewLib" class="hide">
+ <div class="panel"><h2>추가한 콘텐츠</h2><div id="lib" class="list"></div></div>
+</section>
+<p style="color:var(--mut);font-size:12px;text-align:center;margin:24px 0">단축키: Space 재생/정지 · ← → 이전/다음 문장 · R 반복 켜기/끄기</p>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const KEY='lflite.lessons';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
+const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
+
+// ---- 유튜브 ID 추출
+function vid(u){u=u.trim();const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);if(m)return m[1];return /^[\w-]{11}$/.test(u)?u:null}
+
+// ---- 자막 파싱 (유튜브 스크립트 복사, SRT, VTT)
+function toSec(s){s=s.replace(',','.');const p=s.split(':').map(Number);return p.reduce((a,b)=>a*60+b,0)}
+function parse(raw){
+ const lines=raw.replace(/\r/g,'').split('\n').map(l=>l.trim());
+ const segs=[];let cur=null;
+ const arrow=/^(\d{1,2}:)?\d{1,2}:\d{2}([.,]\d+)?\s*-->\s*((\d{1,2}:)?\d{1,2}:\d{2}([.,]\d+)?)/;
+ const ts=/^((\d{1,2}:)?\d{1,2}:\d{2})(\s+(.*))?$/;
+ const label=/^(\d+\s*(시간|분|초)\s*)+$|^\d+\s*(hours?|minutes?|seconds?)(,?\s*\d+\s*(hours?|minutes?|seconds?))*$/i;
+ for(const l of lines){
+  if(!l||l==='WEBVTT'||/^\d+$/.test(l)||label.test(l)||/^(NOTE|Kind:|Language:)/.test(l))continue;
+  let m=l.match(arrow);
+  if(m){cur={start:toSec(l.split('-->')[0].trim()),end:toSec(m[3]),text:''};segs.push(cur);continue}
+  m=l.match(ts);
+  if(m){cur={start:toSec(m[1]),text:m[4]||''};segs.push(cur);continue}
+  if(cur)cur.text+=(cur.text?' ':'')+l.replace(/<[^>]+>/g,'');
+ }
+ const out=segs.filter(s=>s.text.trim());
+ out.forEach((s,i)=>{if(s.end==null)s.end=out[i+1]?out[i+1].start:s.start+4});
+ return out;
+}
+
+// ---- 자막 조각 → 문장 단위로 묶기
+function sentences(segs){
+ const punct=segs.filter(s=>/[.?!]["')]?$/.test(s.text.trim())).length;
+ if(punct<segs.length/5){ // 자동자막처럼 마침표가 거의 없으면 조각 단위로 (짧은 건 합침)
+  const out=[];for(const s of segs){const p=out[out.length-1];
+   if(p&&p.text.split(' ').length<5){p.text+=' '+s.text;p.end=s.end}else out.push({...s})}
+  return out;
+ }
+ let full='',tm=[];
+ for(const s of segs){const t=s.text.trim()+' ';for(let i=0;i<t.length;i++)tm.push(s.start+(s.end-s.start)*i/t.length);full+=t}
+ const out=[];const re=/[^.?!]+[.?!]+["')]*\s*|[^.?!]+$/g;let m;
+ while((m=re.exec(full))){const txt=m[0].trim();if(!txt)continue;
+  const st=tm[m.index+(m[0].length-m[0].trimStart().length)];out.push({text:txt,start:st,end:0})}
+ out.forEach((s,i)=>s.end=out[i+1]?out[i+1].start:segs[segs.length-1].end);
+ return out;
+}
+
+// ---- 자막·번역 가져오기
+// 안드로이드 앱: 폰이 유튜브/구글에 직접 요청 (CapacitorHttp가 fetch를 네이티브로 처리)
+// PC 브라우저: 기존 server.py의 /api 사용
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const unesc=t=>new DOMParser().parseFromString(t,'text/html').documentElement.textContent;
+
+async function getTranscript(id){
+ if(!NATIVE){
+  let r,d;
+  try{r=await fetch('/api/transcript?v='+id);d=await r.json()}catch(e){throw new Error('자막 서버에 연결하지 못했어요. run.bat을 먼저 켜 주세요.')}
+  if(!r.ok||d.error)throw new Error(d.error||'자막을 가져오지 못했어요.');
+  return d;
+ }
+ const H={'Accept-Language':'en-US'};
+ let html;
+ try{html=await (await fetch('https://www.youtube.com/watch?v='+id,{headers:H})).text()}
+ catch(e){throw new Error('인터넷 연결을 확인해 주세요.')}
+ const key=(html.match(/"INNERTUBE_API_KEY":\s*"([a-zA-Z0-9_-]+)"/)||[])[1];
+ if(!key)throw new Error(/recaptcha|g-recaptcha/.test(html)?'유튜브가 잠시 요청을 막았어요. 조금 뒤에 다시 시도해 주세요.':'영상 정보를 읽지 못했어요.');
+ const d=await (await fetch('https://www.youtube.com/youtubei/v1/player?key='+key,{method:'POST',
+  headers:{...H,'Content-Type':'application/json'},
+  body:JSON.stringify({context:{client:{clientName:'ANDROID',clientVersion:'20.10.38'}},videoId:id})})).json();
+ const ps=d.playabilityStatus||{};
+ if(ps.status&&ps.status!=='OK'&&!d.captions)throw new Error(ps.status==='LOGIN_REQUIRED'?'로그인이 필요한 영상(연령제한 등)이라 자막을 못 가져와요.':'재생할 수 없는 영상이에요.');
+ const tracks=(((d.captions||{}).playerCaptionsTracklistRenderer)||{}).captionTracks||[];
+ if(!tracks.length)throw new Error('이 영상은 자막이 없어요.');
+ const isEn=t=>/^en(-|$)/.test(t.languageCode);
+ const en=tracks.find(t=>isEn(t)&&t.kind!=='asr')||tracks.find(isEn);
+ if(!en)throw new Error('이 영상에는 영어 자막이 없어요.');
+ const ko=tracks.find(t=>t.languageCode==='ko'&&t.kind!=='asr');
+ const out={title:(d.videoDetails||{}).title||'',auto:en.kind==='asr',en:await getTrack(en.baseUrl),ko:[]};
+ if(ko)try{out.ko=await getTrack(ko.baseUrl)}catch(e){}
+ if(!out.en.length)throw new Error('영어 자막이 비어 있어요. 조금 뒤에 다시 시도해 주세요.');
+ return out;
+}
+async function getTrack(url){
+ const xml=await (await fetch(url.replace('&fmt=srv3',''))).text();
+ const doc=new DOMParser().parseFromString(xml,'text/xml');
+ return [...doc.getElementsByTagName('text')].map(n=>{
+  const t=unesc(n.textContent||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+  const st=parseFloat(n.getAttribute('start'))||0;
+  return {start:st,end:st+(parseFloat(n.getAttribute('dur'))||0),text:t};
+ }).filter(s=>s.text&&!/^\[.*\]$/.test(s.text));
+}
+
+async function gtx(text){
+ for(const wait of [0,2000,5000]){
+  if(wait)await sleep(wait);
+  const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t',{method:'POST',
+   headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'q='+encodeURIComponent(text)});
+  if(r.status===429)continue;
+  if(!r.ok)throw new Error('번역 오류 '+r.status);
+  const d=await r.json();return d[0].map(x=>x&&x[0]||'').join('');
+ }
+ throw new Error('번역 요청이 막혔어요');
+}
+async function translateBatch(texts){
+ if(!NATIVE){
+  const r=await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texts})});
+  return (await r.json()).ko||[];
+ }
+ const clean=texts.map(t=>t.replace(/\n/g,' ').trim());
+ let res=(await gtx(clean.join('\n'))).split('\n');
+ if(res.length!==clean.length){res=[];for(const t of clean){res.push(await gtx(t));await sleep(300)}}
+ await sleep(400);
+ return res.map(s=>s.trim());
+}
+
+// ---- 상태
+let P=null,ready=false,L=null,S=[],idx=0,loop=false,reps=3,cnt=0,shadow=false,waiting=false,onlyStar=false;
+
+function startLesson(lesson){
+ L=lesson;S=sentences(L.segs||parse(L.transcript));idx=0;cnt=0;
+ const ko=L.ko||[]; // 한국어 자막: 문장 시간 범위에 걸친 조각을 이어붙임
+ S.forEach((s,i)=>s.ko=(L.koS&&L.koS[i])||ko.filter(k=>k.start>=s.start-0.3&&k.start<s.end-0.3).map(k=>k.text).join(' '));
+ if(!S.some(s=>s.ko))translateAll(L);
+ $('viewAdd').classList.add('hide');$('viewLib').classList.add('hide');
+ $('viewStudy').classList.remove('hide');$('listBox').classList.remove('hide');
+ $('pbox').classList.toggle('short',!!L.short);
+ const opts={videoId:L.videoId,playerVars:{playsinline:1,rel:0,cc_load_policy:0,modestbranding:1},
+  events:{onReady:()=>{ready=true},onStateChange:e=>{$('bPlay').textContent=e.data===1?'⏸ 정지':'▶ 재생'}}};
+ if(P){P.loadVideoById(L.videoId);P.pauseVideo()}
+ else{$('pbox').innerHTML='<div id="yt"></div>';P=new YT.Player('yt',opts)}
+ renderList();show(0);
+}
+
+// ---- 한국어 자막이 없으면 문장별로 번역 (한 번 번역하면 저장)
+let trBusy=0;
+async function translateAll(lesson){
+ const my=++trBusy,koS=new Array(S.length).fill('');let fail=false;
+ for(let a=0;a<S.length;a+=40){
+  if(my!==trBusy||L!==lesson)return;
+  $('ko').textContent='한글 번역 중… '+Math.round(a/S.length*100)+'%';
+  try{
+   const d=await translateBatch(S.slice(a,a+40).map(s=>s.text));d.forEach((t,k)=>{koS[a+k]=t;S[a+k].ko=t});
+  }catch(e){fail=true;break}
+  renderList();
+ }
+ if(L!==lesson)return;
+ if(fail||!koS.some(Boolean)){$('ko').innerHTML='한글 번역을 가져오지 못했어요. <button id="koRetry" style="min-height:36px;padding:4px 12px;margin-left:6px">다시 시도</button>';
+  $('koRetry').onclick=()=>translateAll(lesson);return}
+ lesson.koS=koS;const all=load(),x=all.find(z=>z.id===lesson.id);if(x){x.koS=koS;save(all)}
+ show(idx);
+}
+
+function show(i){
+ idx=Math.max(0,Math.min(S.length-1,i));const s=S[idx];if(!s)return;
+ $('chips').innerHTML=s.text.split(/\s+/).map(w=>'<button class="chip" data-w="'+esc(w)+'">'+esc(w)+'</button>').join('');
+ $('ko').textContent=s.ko||'';
+ $('pos').textContent=(idx+1)+' / '+S.length+' · '+fmt(s.start);
+ $('pop').textContent='';
+ $('bStar').textContent=(L.stars||[]).includes(idx)?'★ 저장됨':'☆ 저장';
+ document.querySelectorAll('.row').forEach(r=>r.classList.toggle('cur',+r.dataset.i===idx));
+ const cur=document.querySelector('.row.cur'),box=$('list'); // 페이지 말고 목록 상자만 스크롤
+ if(cur){const t=cur.offsetTop;if(t<box.scrollTop||t+cur.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTo({top:Math.max(0,t-box.clientHeight/3),behavior:'smooth'})}
+ updRep();
+}
+function updRep(){$('rep').textContent=loop?('반복 '+(cnt+1)+(reps?' / '+reps:' / ∞')):''}
+function seek(i,play=true){show(i);cnt=0;waiting=false;if(ready){P.seekTo(S[idx].start,true);if(play)P.playVideo()}}
+
+function renderList(){
+ const st=L.stars||[];
+ $('list').innerHTML=S.map((s,i)=>(onlyStar&&!st.includes(i))?'':
+  '<button class="row" data-i="'+i+'"><span class="t">'+fmt(s.start)+'</span><span>'+esc(s.text)+(s.ko?'<span class="rk">'+esc(s.ko)+'</span>':'')+'</span>'+(st.includes(i)?'<span class="s">★</span>':'')+'</button>').join('')
+  ||'<p style="color:var(--mut)">저장한 문장이 없어요.</p>';
+}
+
+// ---- 재생 감시: 문장 반복 / 섀도잉
+setInterval(()=>{
+ if(!ready||!S.length||waiting)return;
+ let t;try{t=P.getCurrentTime()}catch(e){return}
+ const playing=P.getPlayerState()===1;
+ const s=S[idx];
+ if(playing&&t>=s.end-0.08&&(loop||shadow)){
+  const next=()=>{
+   if(loop&&(reps===0||cnt+1<reps)){cnt++;updRep();P.seekTo(s.start,true);P.playVideo()}
+   else if(loop){cnt=0;if(idx<S.length-1)seek(idx+1);else P.pauseVideo()}
+   else{P.playVideo();show(idx+1)}
+  };
+  if(shadow){P.pauseVideo();waiting=true;$('pop').textContent='🎙 따라 말해 보세요…';
+   setTimeout(()=>{waiting=false;$('pop').textContent='';next()},Math.max(1500,(s.end-s.start)*1200/P.getPlaybackRate()))}
+  else next();
+  return;
+ }
+ if(!loop){const j=S.findIndex((x,k)=>t>=x.start&&(k===S.length-1||t<S[k+1].start));if(j>=0&&j!==idx)show(j)}
+},100);
+
+// ---- 이벤트
+$('btnStart').onclick=async()=>{
+ const u=$('inUrl').value,id=vid(u),tr=$('inTr').value.trim(),btn=$('btnStart');
+ if(!id){$('err').textContent='유튜브 링크를 확인해 주세요.';return}
+ $('err').textContent='';
+ const lesson={id:Date.now(),videoId:id,short:/shorts\//.test(u),title:'영상 '+id,stars:[],saved:Date.now()};
+ if(tr){ // 직접 붙여넣은 자막 우선
+  if(!parse(tr).length){$('err').textContent='자막에서 시간 표시(예: 0:05)를 찾지 못했어요.';return}
+  lesson.transcript=tr;
+ }else{
+  btn.disabled=true;btn.textContent='자막 불러오는 중…';
+  try{
+   const d=await getTranscript(id);
+   lesson.segs=d.en;lesson.ko=d.ko||[];if(d.title)lesson.title=d.title;
+  }catch(e){
+   $('err').textContent=e.message+' (아래 "직접 붙여넣기"도 쓸 수 있어요)';
+   $('manual').open=true;return;
+  }finally{btn.disabled=false;btn.textContent='학습 시작'}
+ }
+ const lessons=load();lessons.unshift(lesson);save(lessons);$('inUrl').value='';$('inTr').value='';startLesson(lesson);
+};
+$('bPlay').onclick=()=>{if(!ready)return;P.getPlayerState()===1?P.pauseVideo():(waiting=false,P.playVideo())};
+$('bPrev').onclick=()=>seek(idx-1);
+$('bNext').onclick=()=>seek(idx+1);
+$('bLoop').onclick=()=>{loop=!loop;cnt=0;$('bLoop').classList.toggle('act',loop);updRep()};
+$('bShadow').onclick=()=>{shadow=!shadow;$('bShadow').classList.toggle('act',shadow)};
+$('bBlur').onclick=()=>{$('now').classList.toggle('blur');$('bBlur').classList.toggle('act')};
+$('bKo').onclick=()=>{document.body.classList.toggle('noko');$('bKo').classList.toggle('act')};
+$('bStar').onclick=()=>{L.stars=L.stars||[];const k=L.stars.indexOf(idx);k<0?L.stars.push(idx):L.stars.splice(k,1);
+ const a=load(),x=a.find(z=>z.id===L.id);if(x){x.stars=L.stars;save(a)}renderList();show(idx)};
+document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{reps=+b.dataset.rep;cnt=0;
+ document.querySelectorAll('[data-rep]').forEach(x=>x.classList.toggle('act',x===b));if(!loop)$('bLoop').click();updRep()});
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{if(ready)P.setPlaybackRate(+b.dataset.rate);
+ document.querySelectorAll('[data-rate]').forEach(x=>x.classList.toggle('act',x===b))});
+$('list').onclick=e=>{const r=e.target.closest('.row');if(r)seek(+r.dataset.i)};
+$('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;
+ document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));
+ const w=c.dataset.w.replace(/^[^\w']+|[^\w']+$/g,'');
+ try{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){}
+ $('pop').innerHTML='🔊 <b>'+esc(w)+'</b> · <a href="https://en.dict.naver.com/#/search?query='+encodeURIComponent(w)+'" target="_blank" rel="noopener">네이버 사전에서 뜻 보기</a>'};
+$('tAll').onclick=()=>{onlyStar=false;$('tAll').classList.add('act');$('tStar').classList.remove('act');renderList();show(idx)};
+$('tStar').onclick=()=>{onlyStar=true;$('tStar').classList.add('act');$('tAll').classList.remove('act');renderList();show(idx)};
+$('bBack').onclick=()=>{if(ready)P.pauseVideo();$('viewStudy').classList.add('hide');$('listBox').classList.add('hide');$('viewAdd').classList.remove('hide')};
+$('btnLib').onclick=()=>{
+ const a=load();if(ready)P.pauseVideo();
+ ['viewAdd','viewStudy','listBox'].forEach(i=>$(i).classList.add('hide'));$('viewLib').classList.remove('hide');
+ $('lib').innerHTML=a.length?a.map(x=>'<button class="row" data-id="'+x.id+'"><span class="t">'+(x.short?'쇼츠':'롱폼')+'</span><span>'+esc(x.title)+'</span><span class="s">'+((x.stars||[]).length?'★'+x.stars.length:'')+'</span></button>').join('')
+  :'<p style="color:var(--mut)">아직 추가한 콘텐츠가 없어요.</p><button class="go" onclick="document.getElementById(\'bBack\').click()">＋ 추가하러 가기</button>';
+};
+$('lib').onclick=e=>{const r=e.target.closest('.row');if(!r)return;const x=load().find(z=>z.id==r.dataset.id);if(x)startLesson(x)};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||!L)return;
+ if(e.code==='Space'){e.preventDefault();$('bPlay').click()}
+ if(e.key==='ArrowLeft')$('bPrev').click();if(e.key==='ArrowRight')$('bNext').click();
+ if(e.key==='r'||e.key==='R')$('bLoop').click()});
+
+window.onYouTubeIframeAPIReady=()=>{};
+window.__test={parse,sentences,vid};
+}
+</script>
+</body>
+</html>
