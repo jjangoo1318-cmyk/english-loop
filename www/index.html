@@ -162,7 +162,7 @@ h1 b{color:var(--acc)}
 <section id="viewLib" class="hide">
  <div class="panel"><h2>추가한 콘텐츠</h2><div id="lib" class="list"></div></div>
 </section>
-<p style="color:var(--mut);font-size:12px;text-align:center;margin:24px 0">단축키: Space 재생/정지 · ← → 이전/다음 문장 · R 반복 켜기/끄기</p>
+<p id="keys" style="color:var(--mut);font-size:12px;text-align:center;margin:24px 0">단축키: Space 재생/정지 · ← → 이전/다음 문장 · R 반복 켜기/끄기</p>
 </div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -476,13 +476,22 @@ function buildDeck(){
  else deck=loadW().map(x=>({w:x.w,m:x.m,ex:x.ex,exKo:x.exKo,lid:x.lid,i:x.i}));
  shuffle(deck);di=0;flipped=false;known=0;
 }
+let filling=false;
+async function fillMeanings(){ // 뜻이 비어 있는 단어를 다시 번역해서 채움
+ if(filling)return;const miss=loadW().filter(x=>!x.m);if(!miss.length)return;filling=true;
+ try{const r=await translateBatch(miss.map(x=>x.w));const a=loadW();
+  miss.forEach((x,k)=>{const y=a.find(z=>z.w===x.w);if(y&&r[k])y.m=r[k]});saveW(a);
+  deck.forEach(c=>{if(c.w&&!c.m){const y=a.find(z=>z.w===c.w);if(y)c.m=y.m}});
+  if(!$('viewRev').classList.contains('hide'))drawRev();
+ }catch(e){}finally{filling=false}
+}
 function openRev(mode){rMode=mode;['rS','rW','rL'].forEach((b,k)=>$(b).classList.toggle('act','swl'[k]===mode));
- if(mode!=='l')buildDeck();goView('viewRev');drawRev()}
+ if(mode!=='l')buildDeck();goView('viewRev');drawRev();if(mode!=='s')fillMeanings()}
 function drawRev(){
  const box=$('revBox');
  if(rMode==='l'){const a=loadW();
   box.innerHTML='<div class="rtop"><span>단어 '+a.length+'개</span></div><div class="list">'+(a.length?a.map((x,k)=>
-   '<div class="wrow"><div><div class="w">'+esc(x.w)+'</div><div class="m">'+esc(x.m||'')+'</div><div class="e">'+esc(x.ex||'')+'</div></div>'+
+   '<div class="wrow"><div><div class="w">'+esc(x.w)+'</div><div class="m">'+esc(x.m||'뜻 찾는 중…')+'</div><div class="e">'+esc(x.ex||'')+'</div></div>'+
    '<button data-say="'+k+'">🔊</button><button data-del="'+k+'">✕</button></div>').join(''):'<div class="empty">아직 저장한 단어가 없어요.<br>학습 화면에서 단어를 누르고 <b>＋ 단어장</b>을 눌러 보세요.</div>')+'</div>';
   return}
  if(!deck.length){box.innerHTML='<div class="empty">'+(rMode==='s'?'저장한 문장이 없어요.<br>학습 화면 오른쪽 🔖 버튼으로 문장을 저장해 보세요.':'저장한 단어가 없어요.<br>학습 화면에서 단어를 누르고 <b>＋ 단어장</b>을 눌러 보세요.')+'</div>';return}
@@ -493,7 +502,7 @@ function drawRev(){
   f=front==='ko'?ko+'<div class="hint">영어로 말해 보고 카드를 눌러 확인하세요</div>':en+'<div class="hint">뜻을 떠올려 보고 카드를 눌러 확인하세요</div>';
   b=en+'<div class="sub">'+esc(c.ko||'')+'</div>'}
  else{f='<div class="big">'+esc(c.w)+'</div><div class="hint">뜻을 떠올려 보고 카드를 눌러 확인하세요</div>';
-  b='<div class="big">'+esc(c.w)+'</div><div class="sub" style="font-size:20px;font-weight:700">'+esc(c.m||'(뜻 없음)')+'</div><div class="hint" style="font-size:15px">'+esc(c.ex||'')+'</div><div class="hint">'+esc(c.exKo||'')+'</div>'}
+  b='<div class="big">'+esc(c.w)+'</div><div class="sub" style="font-size:20px;font-weight:700">'+esc(c.m||'뜻 찾는 중…')+'</div><div class="hint" style="font-size:15px">'+esc(c.ex||'')+'</div><div class="hint">'+esc(c.exKo||'')+'</div>'}
  box.innerHTML='<div class="rtop"><span>'+(di+1)+' / '+deck.length+'</span><span>'+
   (rMode==='s'?'<button id="rFront">앞면: '+(front==='ko'?'한국어':'영어')+'</button> ':'')+'<button id="rSay">🔊 듣기</button> <button id="rGo">▶ 영상에서 보기</button></span></div>'+
   '<div id="rCard" class="card'+(flipped?' back':'')+'">'+(flipped?b:f)+'</div>'+
@@ -527,6 +536,7 @@ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||!L)re
  if(e.key==='r'||e.key==='R')$('bLoop').click()});
 
 window.onYouTubeIframeAPIReady=()=>{};
+if(NATIVE)$('keys').classList.add('hide');
 window.__test={parse,sentences,vid};
 }
 </script>
