@@ -16,8 +16,9 @@ button{cursor:pointer;border:0;border-radius:12px;background:var(--card);padding
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wrap{max-width:860px;margin:0 auto;padding:16px}
 html,body{background:#0f0f10}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 16px}
-h1{font-size:22px;margin:0;font-weight:900}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 16px;flex-wrap:wrap}
+.hb{display:flex;gap:8px}
+h1{font-size:clamp(18px,5vw,22px);margin:0;font-weight:900}
 h1 b{color:var(--acc)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,7 +26,7 @@ h1 b{color:var(--acc)}
 </head>
 <body>
 <div class="wrap">
-<header><h1>유튜브 <b>영어</b> 반복학습</h1><button id="btnLib">📚 내 콘텐츠</button></header>
+<header><h1>유튜브 <b>영어</b> 반복학습</h1><div class="hb"><button id="btnRev">🃏 복습</button><button id="btnLib">📚 내 콘텐츠</button></div></header>
 
 <!-- 입력 화면 -->
 <style>
@@ -62,10 +63,20 @@ h1 b{color:var(--acc)}
 .player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
 .player.short{aspect-ratio:9/16;max-height:62vh;width:auto;margin:0 auto}
 .player iframe,#yt{position:absolute;inset:0;width:100%;height:100%}
-.now{background:var(--card);border-radius:18px;padding:16px;margin:12px 0}
+.now{position:relative;background:var(--card);border-radius:18px;padding:16px 84px 16px 16px;margin:12px 0}
+.bm{position:absolute;top:12px;right:12px;width:62px;min-height:62px;padding:6px 0;border-radius:16px;background:#2a2a2f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:24px;line-height:1}
+.bm small{font-size:12px;color:var(--mut)}
+.bm.on{background:var(--acc);color:#fff}.bm.on small{color:#fff}
+.pop .wb{min-height:36px;padding:4px 12px;margin-left:6px;font-size:14px;background:#2a2a2f}
+.pop .wb.on{background:var(--acc2);color:#ffb59c}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:#2a2a2f;border-radius:12px;padding:6px 12px;font-size:clamp(20px,4.6vw,30px);font-weight:700;line-height:1.25;min-height:auto}
-.chip.on{background:var(--acc2);color:#ffb59c}
+.chip.pt{background:#5a2a17;color:#ffb08a}
+.chip.on{background:var(--acc2);color:#ffb59c;outline:2px solid var(--acc)}
+.pm{color:#ffb08a;font-weight:700}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#2a2a2f;color:var(--mut);margin-left:6px}
+.pmean{display:block;color:#f4f4f5;font-size:16px;margin:4px 0}
+.nopat .chip.pt{background:#2a2a2f;color:inherit}.nopat .pm{color:inherit;font-weight:inherit}
 .blur .chip,.blur #ko{filter:blur(9px)}
 .meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:10px}
 .pop{margin-top:10px;font-size:14px;color:var(--mut)}
@@ -82,6 +93,7 @@ h1 b{color:var(--acc)}
 <section id="viewStudy" class="hide">
  <div id="pbox" class="player"><div id="yt"></div></div>
  <div id="now" class="now">
+  <button id="bStar" class="bm" aria-label="문장 저장">🔖<small id="starN">저장</small></button>
   <div id="chips" class="chips"></div>
   <div id="ko" style="margin-top:12px;font-size:17px;color:#d6d6db"></div>
   <div id="pop" class="pop"></div>
@@ -96,7 +108,7 @@ h1 b{color:var(--acc)}
  <div class="opts">
   <button data-rep="1">1회</button><button data-rep="3" class="act">3회</button><button data-rep="5">5회</button><button data-rep="0">무한</button>
   <button data-rate="0.5">0.5x</button><button data-rate="0.75">0.75x</button><button data-rate="1" class="act">1x</button>
-  <button id="bShadow">🎙 섀도잉</button><button id="bBlur">🙈 자막 가리기</button><button id="bKo" class="act">한글 자막</button><button id="bStar">☆ 저장</button>
+  <button id="bShadow">🎙 섀도잉</button><button id="bBlur">🙈 자막 가리기</button><button id="bKo" class="act">한글 자막</button><button id="bPat" class="act">⭐ 패턴 표시</button>
  </div>
 </section>
 
@@ -125,6 +137,27 @@ h1 b{color:var(--acc)}
 </section>
 </div>
 
+<!-- 복습 -->
+<style>
+.card{width:100%;min-height:260px;border-radius:22px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:28px 20px;text-align:center;cursor:pointer}
+.card .big{font-size:clamp(22px,5.5vw,32px);font-weight:700;line-height:1.35}
+.card .sub{font-size:17px;color:#d6d6db}
+.card .hint{font-size:13px;color:var(--mut)}
+.card.back{border-color:var(--acc)}
+.rbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.rbar .no{background:#3a1c1c;color:#ffb0b0}.rbar .ok{background:var(--acc);color:#fff;font-weight:700}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;color:var(--mut);font-size:14px;flex-wrap:wrap}
+.rtop button{min-height:38px;padding:6px 12px;font-size:14px}
+.empty{color:var(--mut);text-align:center;padding:40px 10px}
+.wrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.wrow .w{font-weight:700;font-size:18px}.wrow .m{color:#d6d6db}.wrow .e{color:var(--mut);font-size:13px}
+.wrow>div{flex:1}.wrow button{min-height:40px;padding:6px 12px}
+</style>
+<section id="viewRev" class="hide">
+ <div class="tabs" style="margin-top:0"><button id="rS" class="act">문장 카드</button><button id="rW">단어 카드</button><button id="rL">단어장 목록</button></div>
+ <div id="revBox"></div>
+</section>
+
 <!-- 내 콘텐츠 -->
 <section id="viewLib" class="hide">
  <div class="panel"><h2>추가한 콘텐츠</h2><div id="lib" class="list"></div></div>
@@ -133,6 +166,7 @@ h1 b{color:var(--acc)}
 </div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
+<script src="patterns.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -141,6 +175,25 @@ const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%6
 const KEY='lflite.lessons';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
 const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
+const WKEY='lflite.words';
+const loadW=()=>{try{return JSON.parse(localStorage.getItem(WKEY))||[]}catch(e){return []}};
+const saveW=a=>{try{localStorage.setItem(WKEY,JSON.stringify(a))}catch(e){}};
+const speak=(t,rate=.9)=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const meanCache={};
+// ---- 중요 표현(패턴) 찾기
+const PATS=(window.PATTERNS||[]).map(([p,m,k])=>({re:new RegExp("(?<![\\w'])(?:"+p+")(?![\\w'])",'g'),m,k}));
+function findPats(text){
+ const low=text.toLowerCase().replace(/[\u2019\u2018]/g,"'"),hits=[];
+ for(const P of PATS){P.re.lastIndex=0;let m;while((m=P.re.exec(low))){if(m[0])hits.push({s:m.index,e:m.index+m[0].length,m:P.m,k:P.k});if(!m[0])P.re.lastIndex++}}
+ hits.sort((a,b)=>(b.e-b.s)-(a.e-a.s)||a.s-b.s);
+ const pick=[];for(const x of hits)if(!pick.some(y=>x.s<y.e&&y.s<x.e))pick.push(x);
+ return pick.sort((a,b)=>a.s-b.s).map(x=>({...x,txt:text.slice(x.s,x.e)}));
+}
+function hlText(text){ // 목록용: 패턴 부분을 색으로
+ const ps=findPats(text);let out='',i=0;
+ for(const x of ps){out+=esc(text.slice(i,x.s))+'<span class="pm">'+esc(x.txt)+'</span>';i=x.e}
+ return out+esc(text.slice(i));
+}
 
 // ---- 유튜브 ID 추출
 function vid(u){u=u.trim();const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);if(m)return m[1];return /^[\w-]{11}$/.test(u)?u:null}
@@ -253,21 +306,27 @@ async function translateBatch(texts){
 }
 
 // ---- 상태
-let P=null,ready=false,L=null,S=[],idx=0,loop=false,reps=3,cnt=0,shadow=false,waiting=false,onlyStar=false;
+let curPats=[],P=null,ready=false,L=null,S=[],idx=0,loop=false,reps=3,cnt=0,shadow=false,waiting=false,onlyStar=false;
 
-function startLesson(lesson){
+function lessonSentences(lesson){
+ const ss=sentences(lesson.segs||parse(lesson.transcript)),ko=lesson.ko||[];
+ ss.forEach((s,i)=>s.ko=(lesson.koS&&lesson.koS[i])||ko.filter(k=>k.start>=s.start-0.3&&k.start<s.end-0.3).map(k=>k.text).join(' '));
+ return ss;
+}
+function startLesson(lesson,startIdx=0){
  L=lesson;S=sentences(L.segs||parse(L.transcript));idx=0;cnt=0;
  const ko=L.ko||[]; // 한국어 자막: 문장 시간 범위에 걸친 조각을 이어붙임
  S.forEach((s,i)=>s.ko=(L.koS&&L.koS[i])||ko.filter(k=>k.start>=s.start-0.3&&k.start<s.end-0.3).map(k=>k.text).join(' '));
  if(!S.some(s=>s.ko))translateAll(L);
- $('viewAdd').classList.add('hide');$('viewLib').classList.add('hide');
+ $('viewAdd').classList.add('hide');$('viewLib').classList.add('hide');$('viewRev').classList.add('hide');
  $('viewStudy').classList.remove('hide');$('listBox').classList.remove('hide');
  $('pbox').classList.toggle('short',!!L.short);
- const opts={videoId:L.videoId,playerVars:{playsinline:1,rel:0,cc_load_policy:0,modestbranding:1},
+ startIdx=Math.max(0,Math.min(S.length-1,startIdx));const st0=S[startIdx]?Math.floor(S[startIdx].start):0;
+ const opts={videoId:L.videoId,playerVars:{playsinline:1,rel:0,cc_load_policy:0,modestbranding:1,start:st0},
   events:{onReady:()=>{ready=true},onStateChange:e=>{$('bPlay').textContent=e.data===1?'⏸ 정지':'▶ 재생'}}};
- if(P){P.loadVideoById(L.videoId);P.pauseVideo()}
+ if(P){P.cueVideoById({videoId:L.videoId,startSeconds:st0})}
  else{$('pbox').innerHTML='<div id="yt"></div>';P=new YT.Player('yt',opts)}
- renderList();show(0);
+ renderList();show(startIdx);
 }
 
 // ---- 한국어 자막이 없으면 문장별로 번역 (한 번 번역하면 저장)
@@ -291,11 +350,15 @@ async function translateAll(lesson){
 
 function show(i){
  idx=Math.max(0,Math.min(S.length-1,i));const s=S[idx];if(!s)return;
- $('chips').innerHTML=s.text.split(/\s+/).map(w=>'<button class="chip" data-w="'+esc(w)+'">'+esc(w)+'</button>').join('');
+ const ps=findPats(s.text);curPats=ps;const toks=[];let tm,tre=/\S+/g;
+ while((tm=tre.exec(s.text)))toks.push({w:tm[0],s:tm.index,e:tm.index+tm[0].length});
+ $('chips').innerHTML=toks.map(t=>{const g=ps.findIndex(x=>t.s<x.e&&x.s<t.e);
+  return '<button class="chip'+(g>=0?' pt':'')+'" data-w="'+esc(t.w)+'"'+(g>=0?' data-g="'+g+'"':'')+'>'+esc(t.w)+'</button>'}).join('');
  $('ko').textContent=s.ko||'';
  $('pos').textContent=(idx+1)+' / '+S.length+' · '+fmt(s.start);
  $('pop').textContent='';
- $('bStar').textContent=(L.stars||[]).includes(idx)?'★ 저장됨':'☆ 저장';
+ const stars=L.stars||[],on=stars.includes(idx);$('bStar').classList.toggle('on',on);
+ $('starN').textContent=on?'저장됨':(stars.length?stars.length+'개':'저장');
  document.querySelectorAll('.row').forEach(r=>r.classList.toggle('cur',+r.dataset.i===idx));
  const cur=document.querySelector('.row.cur'),box=$('list'); // 페이지 말고 목록 상자만 스크롤
  if(cur){const t=cur.offsetTop;if(t<box.scrollTop||t+cur.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTo({top:Math.max(0,t-box.clientHeight/3),behavior:'smooth'})}
@@ -307,7 +370,7 @@ function seek(i,play=true){show(i);cnt=0;waiting=false;if(ready){P.seekTo(S[idx]
 function renderList(){
  const st=L.stars||[];
  $('list').innerHTML=S.map((s,i)=>(onlyStar&&!st.includes(i))?'':
-  '<button class="row" data-i="'+i+'"><span class="t">'+fmt(s.start)+'</span><span>'+esc(s.text)+(s.ko?'<span class="rk">'+esc(s.ko)+'</span>':'')+'</span>'+(st.includes(i)?'<span class="s">★</span>':'')+'</button>').join('')
+  '<button class="row" data-i="'+i+'"><span class="t">'+fmt(s.start)+'</span><span>'+hlText(s.text)+(s.ko?'<span class="rk">'+esc(s.ko)+'</span>':'')+'</span>'+(st.includes(i)?'<span class="s">★</span>':'')+'</button>').join('')
   ||'<p style="color:var(--mut)">저장한 문장이 없어요.</p>';
 }
 
@@ -358,6 +421,7 @@ $('bNext').onclick=()=>seek(idx+1);
 $('bLoop').onclick=()=>{loop=!loop;cnt=0;$('bLoop').classList.toggle('act',loop);updRep()};
 $('bShadow').onclick=()=>{shadow=!shadow;$('bShadow').classList.toggle('act',shadow)};
 $('bBlur').onclick=()=>{$('now').classList.toggle('blur');$('bBlur').classList.toggle('act')};
+$('bPat').onclick=()=>{document.body.classList.toggle('nopat');$('bPat').classList.toggle('act')};
 $('bKo').onclick=()=>{document.body.classList.toggle('noko');$('bKo').classList.toggle('act')};
 $('bStar').onclick=()=>{L.stars=L.stars||[];const k=L.stars.indexOf(idx);k<0?L.stars.push(idx):L.stars.splice(k,1);
  const a=load(),x=a.find(z=>z.id===L.id);if(x){x.stars=L.stars;save(a)}renderList();show(idx)};
@@ -366,17 +430,93 @@ document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{reps=+b.datase
 document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{if(ready)P.setPlaybackRate(+b.dataset.rate);
  document.querySelectorAll('[data-rate]').forEach(x=>x.classList.toggle('act',x===b))});
 $('list').onclick=e=>{const r=e.target.closest('.row');if(r)seek(+r.dataset.i)};
-$('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;
+function patPop(g){const x=curPats[g];if(!x)return;
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.g===String(g)));
+ speak(x.txt,.85);
+ const key=x.txt.toLowerCase(),si=idx,s=S[si],les=L,has=()=>loadW().some(z=>z.w.toLowerCase()===key);
+ const draw=()=>{$('pop').innerHTML='⭐ <b>'+esc(x.txt)+'</b><span class="tag">'+esc(x.k)+'</span><span class="pmean">'+esc(x.m)+'</span>'+
+  '<button class="wb'+(has()?' on':'')+'" id="bWord" style="margin-left:0">'+(has()?'✓ 단어장에 있음':'＋ 단어장')+'</button>';
+  $('bWord').onclick=()=>{let a=loadW();
+   if(has())a=a.filter(z=>z.w.toLowerCase()!==key);
+   else a.unshift({w:x.txt,m:x.m,ex:s.text,exKo:s.ko||'',lid:les.id,i:si,t:Date.now(),pat:1});
+   saveW(a);draw()}};
+ draw();
+}
+$('chips').onclick=async e=>{const c=e.target.closest('.chip');if(!c)return;
+ if(c.dataset.g&&!document.body.classList.contains('nopat')&&!c.classList.contains('on')){patPop(+c.dataset.g);return}
  document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));
- const w=c.dataset.w.replace(/^[^\w']+|[^\w']+$/g,'');
- try{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){}
- $('pop').innerHTML='🔊 <b>'+esc(w)+'</b> · <a href="https://en.dict.naver.com/#/search?query='+encodeURIComponent(w)+'" target="_blank" rel="noopener">네이버 사전에서 뜻 보기</a>'};
+ const w=c.dataset.w.replace(/^[^\w']+|[^\w']+$/g,'');if(!w)return;
+ speak(w,.85);
+ const key=w.toLowerCase(),si=idx,s=S[si],les=L,has=()=>loadW().some(x=>x.w.toLowerCase()===key);
+ const draw=m=>{$('pop').innerHTML='🔊 <b>'+esc(w)+'</b> · <span>'+esc(m)+'</span>'+
+  '<button class="wb'+(has()?' on':'')+'" id="bWord">'+(has()?'✓ 단어장에 있음':'＋ 단어장')+'</button>'+
+  ' · <a href="https://en.dict.naver.com/#/search?query='+encodeURIComponent(w)+'" target="_blank" rel="noopener">사전</a>';
+  $('bWord').onclick=()=>{let a=loadW();
+   if(has())a=a.filter(x=>x.w.toLowerCase()!==key);
+   else a.unshift({w,m:meanCache[key]||'',ex:s.text,exKo:s.ko||'',lid:les.id,i:si,t:Date.now()});
+   saveW(a);draw(meanCache[key]||'')}};
+ if(meanCache[key]){draw(meanCache[key]);return}
+ draw('뜻 찾는 중…');
+ try{const r=await translateBatch([w]);meanCache[key]=r[0]||'';}catch(err){meanCache[key]=''}
+ if(c.classList.contains('on'))draw(meanCache[key]||'(뜻을 못 찾았어요)');
+ const a=loadW(),x=a.find(z=>z.w.toLowerCase()===key);if(x&&!x.m&&meanCache[key]){x.m=meanCache[key];saveW(a)}};
 $('tAll').onclick=()=>{onlyStar=false;$('tAll').classList.add('act');$('tStar').classList.remove('act');renderList();show(idx)};
 $('tStar').onclick=()=>{onlyStar=true;$('tStar').classList.add('act');$('tAll').classList.remove('act');renderList();show(idx)};
-$('bBack').onclick=()=>{if(ready)P.pauseVideo();$('viewStudy').classList.add('hide');$('listBox').classList.add('hide');$('viewAdd').classList.remove('hide')};
+function goView(v){if(ready)try{P.pauseVideo()}catch(e){}
+ ['viewAdd','viewStudy','listBox','viewLib','viewRev'].forEach(i=>$(i).classList.add('hide'));
+ (v==='study'?['viewStudy','listBox']:[v]).forEach(i=>$(i).classList.remove('hide'));scrollTo(0,0)}
+$('bBack').onclick=()=>goView('viewAdd');
+
+// ---- 복습: 문장 카드 / 단어 카드 / 단어장 목록
+let rMode='s',deck=[],di=0,flipped=false,front='ko',known=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function buildDeck(){
+ if(rMode==='s'){deck=[];for(const les of load()){if(!(les.stars||[]).length)continue;const ss=lessonSentences(les);
+  for(const i of les.stars)if(ss[i])deck.push({en:ss[i].text,ko:ss[i].ko,les,i})}}
+ else deck=loadW().map(x=>({w:x.w,m:x.m,ex:x.ex,exKo:x.exKo,lid:x.lid,i:x.i}));
+ shuffle(deck);di=0;flipped=false;known=0;
+}
+function openRev(mode){rMode=mode;['rS','rW','rL'].forEach((b,k)=>$(b).classList.toggle('act','swl'[k]===mode));
+ if(mode!=='l')buildDeck();goView('viewRev');drawRev()}
+function drawRev(){
+ const box=$('revBox');
+ if(rMode==='l'){const a=loadW();
+  box.innerHTML='<div class="rtop"><span>단어 '+a.length+'개</span></div><div class="list">'+(a.length?a.map((x,k)=>
+   '<div class="wrow"><div><div class="w">'+esc(x.w)+'</div><div class="m">'+esc(x.m||'')+'</div><div class="e">'+esc(x.ex||'')+'</div></div>'+
+   '<button data-say="'+k+'">🔊</button><button data-del="'+k+'">✕</button></div>').join(''):'<div class="empty">아직 저장한 단어가 없어요.<br>학습 화면에서 단어를 누르고 <b>＋ 단어장</b>을 눌러 보세요.</div>')+'</div>';
+  return}
+ if(!deck.length){box.innerHTML='<div class="empty">'+(rMode==='s'?'저장한 문장이 없어요.<br>학습 화면 오른쪽 🔖 버튼으로 문장을 저장해 보세요.':'저장한 단어가 없어요.<br>학습 화면에서 단어를 누르고 <b>＋ 단어장</b>을 눌러 보세요.')+'</div>';return}
+ if(di>=deck.length){box.innerHTML='<div class="empty">🎉 한 바퀴 끝!<br>'+deck.length+'개 중 '+known+'개를 알았어요.</div><button class="go" id="rAgain">다시 섞어서 시작</button>';
+  $('rAgain').onclick=()=>{buildDeck();drawRev()};return}
+ const c=deck[di];let f,b;
+ if(rMode==='s'){const en='<div class="big">'+esc(c.en)+'</div>',ko='<div class="'+(front==='ko'?'big':'sub')+'">'+esc(c.ko||'(번역 없음)')+'</div>';
+  f=front==='ko'?ko+'<div class="hint">영어로 말해 보고 카드를 눌러 확인하세요</div>':en+'<div class="hint">뜻을 떠올려 보고 카드를 눌러 확인하세요</div>';
+  b=en+'<div class="sub">'+esc(c.ko||'')+'</div>'}
+ else{f='<div class="big">'+esc(c.w)+'</div><div class="hint">뜻을 떠올려 보고 카드를 눌러 확인하세요</div>';
+  b='<div class="big">'+esc(c.w)+'</div><div class="sub" style="font-size:20px;font-weight:700">'+esc(c.m||'(뜻 없음)')+'</div><div class="hint" style="font-size:15px">'+esc(c.ex||'')+'</div><div class="hint">'+esc(c.exKo||'')+'</div>'}
+ box.innerHTML='<div class="rtop"><span>'+(di+1)+' / '+deck.length+'</span><span>'+
+  (rMode==='s'?'<button id="rFront">앞면: '+(front==='ko'?'한국어':'영어')+'</button> ':'')+'<button id="rSay">🔊 듣기</button> <button id="rGo">▶ 영상에서 보기</button></span></div>'+
+  '<div id="rCard" class="card'+(flipped?' back':'')+'">'+(flipped?b:f)+'</div>'+
+  '<div class="rbar"><button class="no" id="rNo">모르겠어요</button><button id="rFlip">뒤집기</button><button class="ok" id="rOk">알아요</button></div>';
+ $('rCard').onclick=$('rFlip').onclick=()=>{flipped=!flipped;drawRev();if(flipped)speak(rMode==='s'?c.en:c.w)};
+ $('rSay').onclick=()=>speak(rMode==='s'?c.en:(flipped&&c.ex?c.ex:c.w));
+ $('rOk').onclick=()=>{known++;di++;flipped=false;drawRev()};
+ $('rNo').onclick=()=>{deck.push(deck[di]);di++;flipped=false;drawRev()};
+ if($('rFront'))$('rFront').onclick=()=>{front=front==='ko'?'en':'ko';flipped=false;drawRev()};
+ $('rGo').onclick=()=>{const les=rMode==='s'?c.les:load().find(z=>z.id===c.lid);
+  if(!les){$('rGo').textContent='영상이 삭제됐어요';return}startLesson(les,c.i||0)};
+}
+$('btnRev').onclick=()=>openRev('s');
+$('rS').onclick=()=>openRev('s');$('rW').onclick=()=>openRev('w');$('rL').onclick=()=>openRev('l');
+$('revBox').addEventListener('click',e=>{const d=e.target.closest('[data-del]'),s=e.target.closest('[data-say]');
+ if(d){const a=loadW();a.splice(+d.dataset.del,1);saveW(a);drawRev()}
+ if(s){const x=loadW()[+s.dataset.say];if(x)speak(x.w)}});
+
+// ---- 안드로이드 뒤로가기 버튼: 첫 화면이 아니면 첫 화면으로, 첫 화면이면 앱 종료
+try{const App=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+ if(App)App.addListener('backButton',()=>{if($('viewAdd').classList.contains('hide'))goView('viewAdd');else App.exitApp()})}catch(e){}
 $('btnLib').onclick=()=>{
- const a=load();if(ready)P.pauseVideo();
- ['viewAdd','viewStudy','listBox'].forEach(i=>$(i).classList.add('hide'));$('viewLib').classList.remove('hide');
+ const a=load();goView('viewLib');
  $('lib').innerHTML=a.length?a.map(x=>'<button class="row" data-id="'+x.id+'"><span class="t">'+(x.short?'쇼츠':'롱폼')+'</span><span>'+esc(x.title)+'</span><span class="s">'+((x.stars||[]).length?'★'+x.stars.length:'')+'</span></button>').join('')
   :'<p style="color:var(--mut)">아직 추가한 콘텐츠가 없어요.</p><button class="go" onclick="document.getElementById(\'bBack\').click()">＋ 추가하러 가기</button>';
 };

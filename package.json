@@ -2,9 +2,13 @@
   "name": "english-loop",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "capacitor:sync:after": "node scripts/icons.js"
+  },
   "dependencies": {
     "@capacitor/android": "9.2.0",
-    "@capacitor/core": "9.2.0"
+    "@capacitor/core": "9.2.0",
+    "@capacitor/app": "9.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.0"
